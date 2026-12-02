@@ -31,6 +31,7 @@
 | Сповіщення про збої через Sentry (лист власнику): сайт не відповідає, Grandes Tour не відповідає, зустрічні рейси в пошуку GT | `app/api/health`, `lib/health.ts`, `lib/alerts.ts`; cron на сервері питає `/api/health` кожні 5 хв |
 | Пошук (форма, міста будь-якою мовою, календар з цінами) | `components/home/SearchPanel.tsx`, `CityInput.tsx`, `DatePicker.tsx` |
 | Ціни на дні для календаря | `app/api/calendar/route.ts` |
+| Межа пошуку: далі ніж на 2 роки не шукаємо й не даємо посилань; роботам закрито результати з датою | `lib/trips/searchDays.ts`, `app/robots.ts` |
 | Крок «Місця» (схема салону; скільки місць обрано — стільки пасажирів) | `components/checkout/SeatStep.tsx`, `SeatMapView.tsx` |
 | Оформлення (тип квитка, латиниця, телефон, картка клієнта, багаж) | `components/checkout/CheckoutForm.tsx`, `app/booking/page.tsx` |
 | Створення бронювання (сервер) | `app/api/booking/route.ts` |

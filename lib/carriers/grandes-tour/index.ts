@@ -3,6 +3,7 @@ import type { BusLayout, DeckView, LayoutCell, Seat } from "@/lib/seats";
 import { cityNames } from "@/lib/trips/cities";
 import { toE164 } from "@/lib/phone";
 import { zoneFromCountries, type BaggageZone } from "@/lib/trips/baggage";
+import { lastSearchDay } from "@/lib/trips/searchDays";
 import type { BookResult, BookingRequest, CarrierAdapter, SearchQuery } from "@/lib/carriers/types";
 import {
   gtCancelTicket,
@@ -249,6 +250,7 @@ async function searchSequences(
   days = day ? 1 : 31,
 ): Promise<GtSequence[]> {
   const today = new Date().toISOString().slice(0, 10);
+  if (day && day > lastSearchDay(today)) return [];
   const date = day && day >= today ? day : today;
   const res = await gtCall<{ trips_sequences: GtSequence[] }>("/api/v2/booking/search_trips", {
     method: "POST",
