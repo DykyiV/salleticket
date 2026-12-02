@@ -14,6 +14,7 @@ import { parseTripKind } from "@/lib/tickets/kinds";
 import { getSiteSettings } from "@/lib/settings";
 import { onlinePaymentsEnabled } from "@/lib/paymentMode";
 import { cityLabel } from "@/lib/trips/cities";
+import { daysAround } from "@/lib/trips/searchDays";
 import { filtersFromParams } from "@/lib/results/filter";
 
 export const dynamic = "force-dynamic";
@@ -25,12 +26,6 @@ const TRANSPORTS: TransportType[] = ["BUS", "FLIGHT", "TRAIN"];
 
 function todayInEurope(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
-}
-
-function addDays(iso: string, days: number): string {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
 }
 
 function count(v: string | undefined): number {
@@ -53,6 +48,8 @@ export async function generateMetadata(props: { searchParams: Promise<SearchPara
   if (!sp.from || !sp.to) return { title: `${t.nav.trips} — Kaufmann Reisen` };
   return {
     title: `${fmt(t.results.metaTitle, { from: cityLabel(sp.from, lang), to: cityLabel(sp.to, lang) })} — Kaufmann Reisen`,
+    // A search for a date is one of endless pages: robots keep the route's page, not its days.
+    ...(sp.date ? { robots: { index: false, follow: false } } : {}),
   };
 }
 
@@ -183,12 +180,10 @@ function DateStrip({
     if (params.get("returnDate") && params.get("returnDate")! < d) params.delete("returnDate");
     return `/results?${params.toString()}`;
   };
-  const start = addDays(date, -3) < today ? today : addDays(date, -3);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
-  const prevDay = addDays(date, -1);
+  const { days, prev: prevDay, next: nextDay } = daysAround(date, today);
   return (
     <nav aria-label="dates" className="mt-4 flex items-center gap-2">
-      {prevDay >= today ? (
+      {prevDay ? (
         <Link href={hrefFor(prevDay)} aria-label={prev} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/20">
           <Icon name="chevronRight" className="h-5 w-5 rotate-180" />
         </Link>
@@ -217,9 +212,13 @@ function DateStrip({
           );
         })}
       </ul>
-      <Link href={hrefFor(addDays(date, 1))} aria-label={next} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/20">
-        <Icon name="chevronRight" className="h-5 w-5" />
-      </Link>
+      {nextDay ? (
+        <Link href={hrefFor(nextDay)} aria-label={next} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/20">
+          <Icon name="chevronRight" className="h-5 w-5" />
+        </Link>
+      ) : (
+        <span className="h-11 w-11 shrink-0" />
+      )}
     </nav>
   );
 }

@@ -71,4 +71,19 @@ describe("Grandes Tour search", () => {
   it("keeps such days out of the price calendar", async () => {
     expect(await gtLowestPrices("Львів", "Барселона", "2026-11-17")).toEqual({ "2026-11-24": 185 });
   });
+
+  // Tickets are sold about 15 months ahead; a crawler asked for 2033, day after day (02.12.2026).
+  const farDay = `${new Date().getUTCFullYear() + 5}-05-01`;
+  const searches = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes("/search_trips")).length;
+
+  it("does not ask Grandes Tour about a day years away", async () => {
+    const trips = await grandesTourCarrierAdapter.search({ from: "Львів", to: "Барселона", date: farDay, passengers: 1 });
+    expect(trips).toEqual([]);
+    expect(searches()).toBe(0);
+  });
+
+  it("does not ask about a price calendar month years away either", async () => {
+    expect(await gtLowestPrices("Львів", "Барселона", farDay)).toEqual({});
+    expect(searches()).toBe(0);
+  });
 });
